@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ischoolbar.programmer.dao.admin.TouristDao">
+	<!-- 根据游客名查找游客 -->
+	<select id="findByName" parameterType="String" resultType="Tourist">
+		select * from tourist where name = #{name}
+	</select>
+	<!-- 根据手机号查找游客 -->
+	<select id="findByPhone" parameterType="String" resultType="Tourist">
+		select * from tourist where phone = #{phone}
+	</select>
+	<!-- 添加游客 -->
+	<insert id="add" parameterType="Tourist">
+		insert into tourist(id,name,password,phone,email,gender,age,introduce,realName,photo,birthday,createTime,status) 
+		values(null,#{name},#{password},#{phone},#{email},#{gender},#{age},#{introduce},#{realName},#{photo},#{birthday},#{createTime},#{status})
+	</insert>
+	<!-- 修改游客 -->
+	<update id="edit" parameterType="Tourist">
+		update tourist set name = #{name},phone = #{phone},photo = #{photo},email = #{email},gender = #{gender},age = #{age},introduce=#{introduce},birthday=#{birthday},updateTime=#{updateTime},realName=#{realName} where id = #{id}
+	</update>
+	<!-- 修改游客密码 -->
+	<update id="editPassword" parameterType="Tourist">
+		update tourist set password = #{password} where id = #{id}
+	</update>
+	<!-- 删除游客 -->
+	<delete id="delete" parameterType="String">
+		delete from tourist where id in(${value})
+	</delete>
+	<!-- 分页获取游客列表 -->
+	<select id="findList" parameterType="Map" resultType="Tourist">
+		select * from tourist where 1 = 1 
+		<if test="name != null">
+			and name like '%${name}%' 
+		</if>
+		<if test="offset != null and pageSize != null">
+			limit #{offset},#{pageSize}
+		</if>
+	</select>
+	<!-- 获取符合结果的总记录数 -->
+	<select id="getTotal" parameterType="Map" resultType="Integer">
+		select count(*) from tourist where 1 = 1 
+		<if test="Touristname != null">
+			and name like '%${name}%' 
+		</if>
+	</select>
+</mapper>

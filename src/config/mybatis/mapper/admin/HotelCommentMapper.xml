@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ischoolbar.programmer.dao.admin.HotelCommentDao">
+<resultMap type="HotelComment" id="hotelCommentMap">  
+    <id  property="id" column="id" javaType="Long" jdbcType="BIGINT"/>  
+    <result property="content" column="content" javaType="String" jdbcType="VARCHAR"/>
+    <result property="createTime" column="createTime" javaType="Date" jdbcType="DATE"/>
+    <result property="updateTime" column="updateTime"  jdbcType="TIMESTAMP"/>
+    <result property="status" column="status" javaType="Integer" />
+    <association property="hotel" column="hid"  javaType="Hotel">
+  	  <id  property="id" column="hid" />
+    	<result property="name" column="h_name"/>
+    	<result property="photo" column="h_photo"/>
+    <result property="category" column="category"/>
+    	<result property="price" column="price"/>
+    </association>
+    
+    <association property="tourist" column="tid" javaType="Tourist" >
+  	  <id  property="id" column="tid" />
+    	<result property="name" column="name"/>
+    	<result property="photo" column="photo"/>
+    	<result property="email" column="email"/>
+    </association>
+</resultMap>
+
+
+
+	<!-- 根据id查找留言 -->
+	<select id="findById" parameterType="Long" resultType="HotelComment">
+		select * from hotel_comment where id = #{id}
+	</select>
+	
+	<select id="findByTouristId" parameterType="Long" resultMap="hotelCommentMap">
+		select c.id,c.content,c.createTime,c.updateTime,t.id as tid,t.name,
+		t.phone,t.email,t.photo,h.id as hid,h.name as h_name,h.photo as h_photo,
+		h.category,h.price 
+		from hotel_comment c left join tourist t on c.tid=t.id 
+		left join hotel h on h.id=c.hid  where c.tid=#{tid} 
+	
+	</select>
+	
+	
+	<select id="findByHid" parameterType="Long" resultMap="hotelCommentMap">
+		select c.id,c.content,c.createTime,c.updateTime,t.id as tid,t.name,
+		t.phone,t.email,t.photo,h.id as hid,h.name as h_name,h.photo as h_photo,
+		h.category,h.price 
+		from hotel_comment c left join tourist t on c.tid=t.id 
+		left join hotel h on h.id=c.hid  where c.hid=#{hid}
+	</select>
+	
+	
+	<insert id="add" parameterType="HotelComment">
+		insert into hotel_comment(id,tid,hid,status,content,createTime,updateTime) values(null,#{tid},#{hid},#{status},#{content},#{createTime},#{updateTime})
+	</insert>
+	
+	
+	<delete id="delete" parameterType="String">
+		delete from hotel_comment where id in(${value})
+	</delete>
+	
+	
+	<select id="findList" parameterType="Map" resultType="HotelComment">
+		select * from hotel_comment where 1 = 1 
+		<if test="hid != null">	
+			and hid=#{hid} 
+		</if>
+		<if test="offset != null and pageSize != null">
+			limit #{offset},#{pageSize}
+		</if>
+	</select>
+	
+	<select id="getTotal" parameterType="Map" resultType="Integer">
+		select count(*) from hotel_comment where 1 = 1 
+			<if test="hid != null">	
+			and hid=#{hid} 
+		</if>
+	</select>
+</mapper>

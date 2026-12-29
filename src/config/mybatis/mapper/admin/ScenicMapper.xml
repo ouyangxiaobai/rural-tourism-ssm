@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ischoolbar.programmer.dao.admin.ScenicDao">
+	<!-- 根据景点名查找景点 -->
+	<select id="findByTitle" parameterType="String" resultType="Scenic">
+		select * from scenic where title = #{title}
+	</select>
+		<!--查询前6条数据-->
+		<select id="findTop5ByCreateTime"  resultType="Scenic">
+		select * from scenic order by createTime desc limit 0,6
+		</select>
+	
+	<!-- 根据id查找景点 -->
+	<select id="findById" parameterType="Long" resultType="Scenic">
+		select * from scenic where id = #{id}
+	</select>
+	<!-- 添加景点 -->
+	<insert id="add" parameterType="Scenic">
+		insert into scenic(id,title,photo,details,type,price,people,departTime,address,days,noteAttention,createTime) values(null,#{title},#{photo},#{details},#{type},#{price},#{people},#{departTime},#{address},#{days},#{noteAttention},#{createTime})
+	</insert>
+	<!-- 修改景点 -->
+	<update id="edit" parameterType="Scenic">
+		update scenic set title = #{title},photo = #{photo},details = #{details},type = #{type},people = #{people},price = #{price},departTime = #{departTime},address = #{address},days = #{days},noteAttention = #{noteAttention},updateTime = #{updateTime} where id = #{id}
+	</update>
+
+	<!-- 删除景点 -->
+	<delete id="delete" parameterType="String">
+		delete from scenic where id in(${value})
+	</delete>
+	<!-- 分页获取景点列表 -->
+	<select id="findList" parameterType="Map" resultType="Scenic">
+		select * from scenic where 1 = 1 
+		<if test="title != null">
+			and title like '%${title}%' 
+		</if>
+		<if test="min!=null and min!=''">
+			and price BETWEEN #{min} and #{max} 
+		</if>
+		<if test="days != null and days !=0">
+			and days &lt; #{days} 
+		</if>
+		<if test="offset != null and pageSize != null">
+			limit #{offset},#{pageSize}
+		</if>
+	</select>
+	<!-- 获取符合结果的总记录数 -->
+	<select id="getTotal" parameterType="Map" resultType="Integer">
+		select count(*) from scenic where 1 = 1 
+		<if test="title != null">
+			and title like '%${title}%' 
+		</if>
+		<if test="min!=null and min!=''">
+			and price BETWEEN #{min} and #{max} 
+		</if>
+	</select>
+</mapper>

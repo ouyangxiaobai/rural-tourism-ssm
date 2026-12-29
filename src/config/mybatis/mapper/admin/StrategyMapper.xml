@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ischoolbar.programmer.dao.admin.StrategyDao">
+	<!-- 根据景点攻略名查找景点攻略 -->
+	<select id="findByTitle" parameterType="String" resultType="Strategy">
+		select * from strategy where title = #{title}
+	</select>
+	<!-- 根据id查找景点攻略 -->
+	<select id="findById" parameterType="Long" resultType="Strategy">
+		select * from strategy where id = #{id}
+	</select>
+	<!-- 添加景点攻略 -->
+	<insert id="add" parameterType="Strategy">
+		insert into strategy(id,title,content,requireds,sid,createTime,times) values(null,#{title},#{content},#{requireds},#{sid},#{createTime},#{times})
+	</insert>
+	<!-- 修改景点攻略 -->
+	<update id="edit" parameterType="Strategy">
+		update strategy set title = #{title},content = #{content},requireds = #{requireds},sid = #{sid},times=#{times},updateTime = #{updateTime} where id = #{id}
+	</update>
+
+	<!-- 删除景点攻略 -->
+	<delete id="delete" parameterType="String">
+		delete from strategy where id in(${value})
+	</delete>
+	<!-- 分页获取景点攻略列表 -->
+	<select id="findList" parameterType="Map" resultType="Strategy">
+		select * from strategy where 1 = 1 
+		<if test="title != null">
+			and title like '%${title}%'   
+		</if>
+		<if test="sid != null and sid!=''">
+			and sid=#{sid}  
+		</if>
+		<if test="offset != null and pageSize != null">
+			limit #{offset},#{pageSize}
+		</if>
+	</select>
+	<!-- 获取符合结果的总记录数 -->
+	<select id="getTotal" parameterType="Map" resultType="Integer">
+		select count(*) from strategy where 1 = 1 
+		<if test="title != null">
+			and title like '%${title}%'  
+		</if>
+		<if test="sid != null">
+			and sid=#{sid}
+		</if>
+	</select>
+</mapper>

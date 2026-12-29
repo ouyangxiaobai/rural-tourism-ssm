@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ischoolbar.programmer.dao.admin.FoodReplyDao">
+<resultMap type="FoodReply" id="foodReplyMap">  
+    <id  property="id" column="id" javaType="Long" jdbcType="BIGINT"/>  
+     <result property="cid" column="cid" javaType="Long" jdbcType="BIGINT"/>
+    <result property="content" column="content" javaType="String" jdbcType="VARCHAR"/>
+    <result property="createTime" column="createTime" jdbcType="TIMESTAMP" />
+    <result property="status" column="status" javaType="Integer" />
+   
+    <association property="tourist" column="tid" javaType="Tourist" >
+  	  <id  property="id" column="tid" />
+    	<result property="name" column="name"/>
+    	<result property="photo" column="photo"/>
+   	 <result property="phone" column="phone"/>
+    	<result property="email" column="email"/>
+    </association>
+</resultMap>
+
+	
+	<!-- 根据id查找美食留言回复 -->
+	<select id="findById" parameterType="Long" resultType="FoodReply">
+		select * from food_reply where id = #{id}
+	</select>
+	
+	<!--根据美食id查询留言-->
+	<select id="findByCid" parameterType="Long" resultMap="foodReplyMap">
+		select c.id,c.cid,c.content,c.createTime,t.id as tid,t.name,
+		t.phone,t.email 
+		from food_reply c left join tourist t on c.tid=t.id 
+		 where cid=#{cid}
+	</select>
+	
+	<!-- 添加美食留言回复 -->
+	<insert id="add" parameterType="FoodReply">
+		insert into food_reply(id,tid,cid,content,createTime,status) values(null,#{tid},#{cid},#{content},#{createTime},#{status})
+	</insert>
+	
+	<!-- 删除美食留言回复 -->
+	<delete id="delete" parameterType="String">
+		delete from food_reply where id in(${value})
+	</delete>
+	<!-- 分页获取美食留言回复列表 -->
+	<select id="findList" parameterType="Map" resultType="FoodReply">
+		select * from food_reply where 1 = 1 
+		<if test="cid != null">	
+			and cid=#{cid} 
+		</if>
+		<if test="offset != null and pageSize != null">
+			limit #{offset},#{pageSize}
+		</if>
+	</select>
+	<!-- 获取符合结果的总记录数 -->
+	<select id="getTotal" parameterType="Map" resultType="Integer">
+		select count(*) from food_reply where 1 = 1 
+		<if test="cid != null">
+			and cid=#{cid} 
+		</if>
+	</select>
+</mapper>

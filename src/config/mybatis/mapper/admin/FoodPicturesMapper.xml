@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ischoolbar.programmer.dao.admin.FoodPicturesDao">
+	<!-- 根据美食相册名查找美食相册 -->
+	<select id="findByTitle" parameterType="String" resultType="FoodPictures">
+		select * from food_pictures where title = #{title}
+	</select>
+	<!-- 根据id查找美食相册 -->
+	<select id="findById" parameterType="Long" resultType="FoodPictures">
+		select * from food_pictures where id = #{id}
+	</select>
+	<!-- 添加美食相册 -->
+	<insert id="add" parameterType="FoodPictures">
+		insert into food_pictures(id,title,fid,photo,createTime) values(null,#{title},#{fid},#{photo},#{createTime})
+	</insert>
+	<!-- 修改美食相册 -->
+	<update id="edit" parameterType="FoodPictures">
+		update food_pictures set title = #{title},photo = #{photo} where id = #{id}
+	</update>
+
+	<!-- 删除美食相册 -->
+	<delete id="delete" parameterType="String">
+		delete from food_pictures where id in(${value})
+	</delete>
+	<!-- 分页获取美食相册列表 -->
+	<select id="findList" parameterType="Map" resultType="FoodPictures">
+		select * from food_pictures where 1 = 1 
+		<if test="title != null">
+			and title like '%${title}%'  
+		</if>
+		<if test="fid != null">
+			and fid=#{fid} 
+		</if>
+		<if test="offset != null and pageSize != null">
+			limit #{offset},#{pageSize}
+		</if>
+	</select>
+	<!-- 获取符合结果的总记录数 -->
+	<select id="getTotal" parameterType="Map" resultType="Integer">
+		select count(*) from food_pictures where 1 = 1 
+		<if test="title != null">
+			and title like '%${title}%'  
+		</if>
+		<if test="fid != null">
+			and fid=#{fid}
+		</if>
+	</select>
+</mapper>

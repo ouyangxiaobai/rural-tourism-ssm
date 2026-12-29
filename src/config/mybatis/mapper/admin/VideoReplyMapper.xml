@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ischoolbar.programmer.dao.admin.VideoReplyDao">
+<resultMap type="VideoReply" id="videoReplyMap">  
+    <id  property="id" column="id" javaType="Long" jdbcType="BIGINT"/>  
+     <result property="vid" column="vid" javaType="Long" jdbcType="BIGINT"/>
+    <result property="content" column="content" javaType="String" jdbcType="VARCHAR"/>
+    <result property="createTime" column="createTime" jdbcType="TIMESTAMP" />
+    <result property="status" column="status" javaType="Integer" />
+   
+    <association property="tourist" column="tid" javaType="Tourist" >
+  	  <id  property="id" column="tid" />
+    	<result property="name" column="name"/>
+    	<result property="photo" column="photo"/>
+   	 <result property="phone" column="phone"/>
+    	<result property="email" column="email"/>
+    </association>
+</resultMap>
+
+	
+	<!-- 根据id查找视频留言回复 -->
+	<select id="findById" parameterType="Long" resultType="VideoReply">
+		select * from video_reply where id = #{id}
+	</select>
+	
+	<!--根据留言id查询留言回复-->
+	<select id="findByCid" parameterType="Long" resultMap="videoReplyMap">
+		select c.id,c.vid,c.content,c.createTime,t.id as tid,t.name,
+		t.phone,t.email 
+		from video_reply c left join tourist t on c.tid=t.id 
+		 where vid=#{cid}
+	</select>
+	
+	<!-- 添加视频留言回复 -->
+	<insert id="add" parameterType="VideoReply">
+		insert into video_reply(id,tid,vid,content,createTime,status) values(null,#{tid},#{vid},#{content},#{createTime},#{status})
+	</insert>
+	
+	<!-- 删除视频留言回复 -->
+	<delete id="delete" parameterType="String">
+		delete from video_reply where id in(${value})
+	</delete>
+	<!-- 分页获取视频留言回复列表 -->
+	<select id="findList" parameterType="Map" resultType="VideoReply">
+		select * from video_reply where 1 = 1 
+		<if test="vid != null">	
+			and vid=#{vid} 
+		</if>
+		<if test="offset != null and pageSize != null">
+			limit #{offset},#{pageSize}
+		</if>
+	</select>
+	<!-- 获取符合结果的总记录数 -->
+	<select id="getTotal" parameterType="Map" resultType="Integer">
+		select count(*) from video_reply where 1 = 1 
+		<if test="vid != null">
+			and vid=#{vid} 
+		</if>
+	</select>
+</mapper>

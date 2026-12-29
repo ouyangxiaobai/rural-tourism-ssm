@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ischoolbar.programmer.dao.admin.NoticeDao">
+	<!-- 根据通知名查找通知 -->
+	<select id="findByTitle" parameterType="String" resultType="Notice">
+		select * from notice where title = #{title}
+	</select>
+		<!--查询前6条数据-->
+		<select id="findTop5ByCreateTime"  resultType="Notice">
+		select * from notice order by createTime desc limit 0,6
+		</select>
+	
+	<!-- 根据id查找通知 -->
+	<select id="findById" parameterType="Long" resultType="Notice">
+		select * from notice where id = #{id}
+	</select>
+	<!-- 添加通知 -->
+	<insert id="add" parameterType="Notice">
+		insert into notice(id,title,photo,details,viewNumber,author,category,summary,createTime) values(null,#{title},#{photo},#{details},#{viewNumber},#{author},#{category},#{summary},#{createTime})
+	</insert>
+	<!-- 修改通知 -->
+	<update id="edit" parameterType="Notice">
+		update notice set title = #{title},photo = #{photo},details = #{details},author = #{author},category = #{category},summary = #{summary} where id = #{id}
+	</update>
+
+	<!-- 删除通知 -->
+	<delete id="delete" parameterType="String">
+		delete from notice where id in(${value})
+	</delete>
+	<!-- 分页获取通知列表 -->
+	<select id="findList" parameterType="Map" resultType="Notice">
+		select * from notice where 1 = 1 
+		<if test="title != null">
+			and title like '%${title}%' 
+		</if>
+
+		<if test="offset != null and pageSize != null">
+			limit #{offset},#{pageSize}
+		</if>
+	</select>
+	<!-- 获取符合结果的总记录数 -->
+	<select id="getTotal" parameterType="Map" resultType="Integer">
+		select count(*) from notice where 1 = 1 
+		<if test="title != null">
+			and title like '%${title}%' 
+		</if>
+	</select>
+</mapper>

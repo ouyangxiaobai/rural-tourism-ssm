@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ischoolbar.programmer.dao.admin.VideoDao">
+	<resultMap type="Video" id="videoMap">
+		<id property="id" column="id" javaType="Long" jdbcType="BIGINT" />
+		<result property="title" column="title" javaType="String"
+			jdbcType="VARCHAR" />
+		<result property="type" column="type" javaType="String"
+			jdbcType="VARCHAR" />
+		<result property="videoPath" column="videoPath"
+			javaType="String" jdbcType="VARCHAR" />
+<result property="photo" column="photo"
+			javaType="String" jdbcType="VARCHAR" />
+			<result property="videoPhoto" column="videoPhoto"
+			javaType="String" jdbcType="VARCHAR" />
+	<result property="introduce" column="introduce"
+			javaType="String" jdbcType="VARCHAR" />
+			
+	<result property="status" column="status"
+			 />
+		<result property="content" column="content" javaType="String"
+			jdbcType="VARCHAR" />
+		<result property="createTime" column="createTime"
+			javaType="Date" jdbcType="DATE" />
+		<association property="tourist" column="tid"
+			javaType="Tourist">
+			<id property="id" column="tid" />
+			<result property="name" column="name" />
+			<result property="photo" column="photo" />
+			<result property="phone" column="phone" />
+			<result property="email" column="email" />
+		</association>
+	</resultMap>
+
+	<!-- 根据视频名查找视频 -->
+	<select id="findByTitle" parameterType="String"
+		resultType="Video">
+		select * from video where title = #{title}
+	</select>
+
+	<!-- 根据id查找视频 -->
+	<select id="findById" parameterType="Long" resultMap="videoMap">
+		select v.id,v.title,v.type,v.content,v.videoPath,v.photo,v.videoPhoto,v.introduce,v.`status`,
+v.createTime,t.`name`,t.phone,t.email from video v 
+left join tourist t on t.id=v.tid  where  v.id = #{id}
+	</select>
+
+	<select id="findByTid" parameterType="Long" resultType="Video">
+		select * from video where tid=#{tid}
+	</select>
+	<!-- 添加视频 -->
+	<insert id="add" parameterType="Video">
+		insert into
+		video(id,title,type,content,videoPath,introduce,status,photo,videoPhoto,createTime,tid)
+		values(null,#{title},#{type},#{content},#{videoPath},#{introduce},#{status},#{photo},#{videoPhoto},#{createTime},#{tid})
+	</insert>
+	<!-- 修改视频 -->
+	<update id="edit" parameterType="Video">
+		update video set title =
+		#{title},type=#{type},content=#{content},videoPath=#{videoPath},introduce=#{introduce},status=#{status},photo=#{photo},videoPhoto=#{videoPhoto}
+		where id = #{id}
+	</update>
+
+	<!-- 删除视频 -->
+	<delete id="delete" parameterType="String">
+		delete from video where id
+		in(${value})
+	</delete>
+	<!-- 分页获取视频列表 -->
+	<select id="findList" parameterType="Map" resultMap="videoMap">
+		select v.id,v.title,v.type,v.content,v.videoPath,v.photo,v.videoPhoto,v.introduce,v.`status`,
+v.createTime,t.`name`,t.phone,t.email from video v 
+left join tourist t on t.id=v.tid  where 1 = 1
+		<if test="title != null">
+			and v.title like '%${title}%'
+		</if>
+
+		<if test="offset != null and pageSize != null">
+			limit #{offset},#{pageSize}
+		</if>
+	</select>
+	<!-- 获取符合结果的总记录数 -->
+	<select id="getTotal" parameterType="Map" resultType="Integer">
+		select count(*) from video where 1 = 1
+		<if test="title != null">
+			and title like '%${title}%'
+		</if>
+	</select>
+</mapper>

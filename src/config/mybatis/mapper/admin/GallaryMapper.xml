@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ischoolbar.programmer.dao.admin.GallaryDao">
+	<!-- 根据照片名查找照片 -->
+	<select id="findByTitle" parameterType="String" resultType="Gallary">
+		select * from gallary where title = #{title}
+	</select>
+	
+	<!-- 查询所有的照片 -->
+	<select id="findAll" resultType="Gallary">
+		select * from gallary where status =0
+	</select>
+	
+	<!-- 根据id查找照片 -->
+	<select id="findById" parameterType="Long" resultType="Gallary">
+		select * from gallary where id = #{id}
+	</select>
+	<!-- 添加照片 -->
+	<insert id="add" parameterType="Gallary">
+		insert into gallary(id,title,photo,status,createTime) values(null,#{title},#{photo},#{status},#{createTime})
+	</insert>
+	<!-- 修改照片 -->
+	<update id="edit" parameterType="Gallary">
+		update gallary set title = #{title},photo = #{photo},status = #{status} where id = #{id}
+	</update>
+
+	<!-- 删除照片 -->
+	<delete id="delete" parameterType="String">
+		delete from gallary where id in(${value})
+	</delete>
+	<!-- 分页获取照片列表 -->
+	<select id="findList" parameterType="Map" resultType="Gallary">
+		select * from gallary where 1 = 1 
+		<if test="title != null">
+			and title like '%${title}%' 
+		</if>
+
+		<if test="offset != null and pageSize != null">
+			limit #{offset},#{pageSize}
+		</if>
+	</select>
+	<!-- 获取符合结果的总记录数 -->
+	<select id="getTotal" parameterType="Map" resultType="Integer">
+		select count(*) from gallary where 1 = 1 
+		<if test="title != null">
+			and title like '%${title}%' 
+		</if>
+	</select>
+</mapper>
